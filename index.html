@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สอนเขียนโปรแกรม Python สำหรับผู้เริ่มต้น</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Prompt:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --bg2: #161b27;
+  --bg3: #1e2636;
+  --border: #2a3347;
+  --py-yellow: #ffd43b;
+  --py-blue: #4da6ff;
+  --py-green: #69db7c;
+  --accent: #ffd43b;
+  --text: #e2e8f0;
+  --text-muted: #8896b3;
+  --card: #1a2138;
+  --tag-bg: #1e2d50;
+  --code-bg: #0d1117;
+  --radius: 14px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family: 'Sarabun', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* ─── NAVBAR ─── */
+nav {
+  position: sticky; top:0; z-index:100;
+  background: rgba(15,17,23,0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  display: flex; align-items:center; justify-content:space-between;
+  height: 62px;
+}
+.nav-logo {
+  font-family: 'Prompt', sans-serif;
+  font-weight: 800; font-size: 1.1rem;
+  display: flex; align-items:center; gap:10px;
+}
+.nav-logo .snake { font-size:1.4rem; }
+.nav-logo span { color: var(--py-yellow); }
+.nav-links { display:flex; gap:24px; }
+.nav-links a {
+  color: var(--text-muted); text-decoration:none; font-size:0.88rem;
+  font-weight:600; letter-spacing:0.02em;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--py-yellow); }
+
+/* ─── HERO ─── */
+.hero {
+  position: relative; overflow:hidden;
+  padding: 90px 32px 70px;
+  text-align: center;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, #1a2d5a 0%, transparent 70%),
+              radial-gradient(ellipse 50% 40% at 80% 80%, #1a3a1a 0%, transparent 60%),
+              var(--bg);
+}
+.hero::before {
+  content:'';
+  position:absolute; inset:0;
+  background-image:
+    radial-gradient(circle, rgba(255,212,59,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events:none;
+}
+.hero-badge {
+  display: inline-flex; align-items:center; gap:8px;
+  background: var(--tag-bg); border:1px solid var(--border);
+  padding: 6px 16px; border-radius:30px;
+  font-size:0.78rem; font-weight:600; color: var(--py-yellow);
+  letter-spacing: 0.05em; margin-bottom: 24px;
+  animation: fadeUp 0.5s ease both;
+}
+.hero h1 {
+  font-family: 'Prompt', sans-serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 800; line-height: 1.2;
+  margin-bottom: 20px;
+  animation: fadeUp 0.5s ease 0.1s both;
+}
+.hero h1 .highlight { color: var(--py-yellow); }
+.hero-desc {
+  max-width: 600px; margin: 0 auto 36px;
+  color: var(--text-muted); font-size: 1.05rem;
+  animation: fadeUp 0.5s ease 0.2s both;
+}
+.hero-meta {
+  display:flex; justify-content:center; gap:28px; flex-wrap:wrap;
+  font-size:0.82rem; color: var(--text-muted);
+  animation: fadeUp 0.5s ease 0.25s both;
+}
+.hero-meta span { display:flex; align-items:center; gap:6px; }
+.hero-meta .dot { color: var(--py-yellow); font-size:1.2rem; }
+
+/* ─── LAYOUT ─── */
+.page-wrap {
+  max-width: 900px; margin: 0 auto; padding: 0 24px 80px;
+}
+
+/* ─── SECTION TITLES ─── */
+.sec-title {
+  font-family: 'Prompt', sans-serif;
+  font-size: 1.3rem; font-weight: 700;
+  color: var(--py-yellow);
+  margin: 48px 0 20px;
+  display: flex; align-items:center; gap:10px;
+}
+.sec-title::after {
+  content:''; flex:1; height:1px; background: var(--border);
+}
+
+/* ─── VIDEO ─── */
+.video-wrap {
+  position:relative; border-radius: var(--radius);
+  overflow:hidden; background:#000;
+  aspect-ratio: 16/9;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.video-wrap iframe { width:100%; height:100%; border:0; }
+
+/* ─── OUTLINE CARDS ─── */
+.outline-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.outline-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: default;
+  position: relative; overflow:hidden;
+}
+.outline-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: var(--py-yellow); transform: scaleX(0); transform-origin:left;
+  transition: transform 0.3s;
+}
+.outline-card:hover { border-color: var(--py-yellow); transform: translateY(-3px); }
+.outline-card:hover::before { transform: scaleX(1); }
+.card-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; color: var(--py-yellow);
+  font-weight: 600; letter-spacing:0.1em; margin-bottom:8px;
+}
+.card-title {
+  font-family: 'Prompt', sans-serif;
+  font-weight: 700; font-size:0.95rem; margin-bottom:8px;
+}
+.card-topics {
+  font-size:0.78rem; color: var(--text-muted); line-height:1.7;
+}
+.card-topics li { list-style:none; padding:1px 0 1px 14px; position:relative; }
+.card-topics li::before { content:'›'; position:absolute; left:0; color: var(--py-blue); }
+
+/* ─── CODE BLOCK ─── */
+.code-demo {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow:hidden;
+  margin-top: 8px;
+}
+.code-bar {
+  background: #1a1f2e; padding: 10px 18px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+.code-dots { display:flex; gap:6px; }
+.code-dots span {
+  width:12px; height:12px; border-radius:50%;
+}
+.code-dots span:nth-child(1) { background:#ff5f57; }
+.code-dots span:nth-child(2) { background:#ffbd2e; }
+.code-dots span:nth-child(3) { background:#28c840; }
+.code-lang { font-family:'JetBrains Mono',monospace; font-size:0.7rem; color: var(--text-muted); }
+pre {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem; line-height:1.8;
+  padding: 20px 24px; overflow-x:auto;
+  color: #e2e8f0;
+}
+.kw { color: #ff79c6; }
+.fn { color: #50fa7b; }
+.st { color: #f1fa8c; }
+.cm { color: #6272a4; }
+.nb { color: #8be9fd; }
+.nm { color: #ffb86c; }
+
+/* ─── RESOURCES ─── */
+.resource-list { display:flex; flex-direction:column; gap:12px; }
+.resource-item {
+  display:flex; align-items:center; gap:16px;
+  background: var(--card); border:1px solid var(--border);
+  border-radius: var(--radius); padding:16px 20px;
+  text-decoration:none; color: var(--text);
+  transition: border-color 0.2s, background 0.2s;
+}
+.resource-item:hover { border-color: var(--py-blue); background: #1e2a3f; }
+.resource-icon {
+  width:42px; height:42px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.3rem; flex-shrink:0;
+}
+.resource-info { flex:1; }
+.resource-name { font-weight:700; font-size:0.9rem; margin-bottom:2px; }
+.resource-desc { font-size:0.78rem; color: var(--text-muted); }
+.resource-arrow { color: var(--text-muted); font-size:1.1rem; }
+
+/* ─── COMMENT SECTION ─── */
+.comment-form-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 28px;
+}
+.comment-form-wrap h3 {
+  font-family:'Prompt',sans-serif; font-weight:700;
+  font-size:1rem; margin-bottom:18px;
+  display:flex; align-items:center; gap:8px;
+}
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+.form-group { display:flex; flex-direction:column; gap:6px; }
+.form-group label { font-size:0.8rem; font-weight:600; color: var(--text-muted); }
+.form-group input,
+.form-group textarea {
+  background: var(--bg3); border:1px solid var(--border);
+  border-radius:8px; padding:10px 14px;
+  color: var(--text); font-family:'Sarabun',sans-serif; font-size:0.9rem;
+  transition: border-color 0.2s;
+  outline:none; resize:none;
+}
+.form-group input:focus,
+.form-group textarea:focus { border-color: var(--py-yellow); }
+.form-group textarea { height:100px; }
+.btn-submit {
+  background: var(--py-yellow); color: #0f1117;
+  font-family:'Prompt',sans-serif; font-weight:700; font-size:0.9rem;
+  border:none; border-radius:8px; padding:12px 28px;
+  cursor:pointer; transition: transform 0.15s, box-shadow 0.15s;
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn-submit:hover { transform:translateY(-2px); box-shadow: 0 6px 20px rgba(255,212,59,0.3); }
+.btn-submit:active { transform:translateY(0); }
+
+/* Comments list */
+.comments-list { display:flex; flex-direction:column; gap:16px; }
+.comment-item {
+  background: var(--card); border:1px solid var(--border);
+  border-radius: var(--radius); padding:20px 24px;
+  animation: fadeUp 0.3s ease both;
+}
+.comment-header { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+.comment-avatar {
+  width:38px; height:38px; border-radius:50%;
+  background: linear-gradient(135deg, var(--py-yellow), var(--py-blue));
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:0.95rem; color:#0f1117;
+  flex-shrink:0;
+}
+.comment-author { font-weight:700; font-size:0.9rem; }
+.comment-date { font-size:0.75rem; color: var(--text-muted); margin-top:1px; }
+.comment-body { font-size:0.88rem; color: var(--text); line-height:1.7; }
+.comment-actions { display:flex; gap:12px; margin-top:10px; }
+.btn-like {
+  background:none; border:1px solid var(--border);
+  border-radius:6px; padding:4px 12px;
+  color: var(--text-muted); font-size:0.78rem;
+  cursor:pointer; display:flex; align-items:center; gap:5px;
+  transition: all 0.2s; font-family:'Sarabun',sans-serif;
+}
+.btn-like:hover { border-color: var(--py-yellow); color: var(--py-yellow); }
+.btn-like.liked { background: rgba(255,212,59,0.1); border-color: var(--py-yellow); color: var(--py-yellow); }
+.btn-delete {
+  background:none; border:1px solid transparent;
+  border-radius:6px; padding:4px 12px;
+  color: #ff6b6b; font-size:0.78rem;
+  cursor:pointer; display:flex; align-items:center; gap:5px;
+  transition: all 0.2s; font-family:'Sarabun',sans-serif;
+}
+.btn-delete:hover { border-color:#ff6b6b; background: rgba(255,107,107,0.1); }
+.comment-count {
+  font-family:'Prompt',sans-serif; font-size:0.8rem;
+  color: var(--text-muted); margin-bottom:18px;
+  padding-bottom:14px; border-bottom:1px solid var(--border);
+}
+.empty-comments {
+  text-align:center; padding:40px;
+  color: var(--text-muted); font-size:0.9rem;
+  background: var(--card); border:1px dashed var(--border);
+  border-radius: var(--radius);
+}
+.empty-comments .big { font-size:2.5rem; margin-bottom:10px; }
+
+/* ─── FOOTER ─── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 28px 32px; text-align:center;
+  color: var(--text-muted); font-size:0.82rem;
+}
+footer a { color: var(--py-yellow); text-decoration:none; }
+
+/* ─── TOAST ─── */
+#toast {
+  position:fixed; bottom:30px; left:50%; transform:translateX(-50%) translateY(80px);
+  background: var(--py-yellow); color:#0f1117;
+  font-family:'Prompt',sans-serif; font-weight:700; font-size:0.88rem;
+  padding:12px 28px; border-radius:30px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  transition: transform 0.3s ease; z-index:999;
+  pointer-events:none;
+}
+#toast.show { transform:translateX(-50%) translateY(0); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:600px) {
+  nav { padding:0 16px; }
+  .nav-links { display:none; }
+  .hero { padding:60px 20px 50px; }
+  .form-row { grid-template-columns:1fr; }
+  .page-wrap { padding:0 16px 60px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo">
+    <span class="snake">🐍</span>
+    <span>Python</span>Blog
+  </div>
+  <div class="nav-links">
+    <a href="#outline">เนื้อหา</a>
+    <a href="#video">วิดีโอ</a>
+    <a href="#code">ตัวอย่างโค้ด</a>
+    <a href="#resources">แหล่งเรียนรู้</a>
+    <a href="#comments">ความคิดเห็น</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">📚 บทเรียนสำหรับผู้เริ่มต้น</div>
+  <h1>สอนเขียนโปรแกรม<br><span class="highlight">Python</span> สำหรับผู้เริ่มต้น</h1>
+  <p class="hero-desc">เรียนรู้ภาษา Python ตั้งแต่พื้นฐานจนสร้างโปรเจกต์จริงได้ เหมาะสำหรับทุกคนที่ไม่มีประสบการณ์การเขียนโปรแกรมมาก่อน</p>
+  <div class="hero-meta">
+    <span><span class="dot">●</span> 8 บทเรียน</span>
+    <span><span class="dot">●</span> เริ่มต้นได้ทันที</span>
+    <span><span class="dot">●</span> ฟรี 100%</span>
+    <span><span class="dot">●</span> มีตัวอย่างโค้ด</span>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- VIDEO -->
+  <div class="sec-title" id="video">🎬 วิดีโอประกอบ</div>
+  <div class="video-wrap">
+    <iframe
+      src="https://www.youtube.com/embed/HEqxgFyK77I"
+      title="สอนเขียนโปรแกรม Python สำหรับผู้เริ่มต้น"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+  </div>
+
+  <!-- OUTLINE -->
+  <div class="sec-title" id="outline">📋 เค้าโครงเนื้อหา</div>
+  <div class="outline-grid">
+    <div class="outline-card">
+      <div class="card-num">CHAPTER 01</div>
+      <div class="card-title">รู้จัก Python</div>
+      <ul class="card-topics">
+        <li>Python คืออะไร?</li>
+        <li>ทำไมต้องเรียน Python</li>
+        <li>ติดตั้ง Python + VS Code</li>
+        <li>Hello, World! แรก</li>
+      </ul>
+    </div>
+    <div class="outline-card">
+      <div class="card-num">CHAPTER 02</div>
+      <div class="card-title">พื้นฐานภาษา Python</div>
+      <ul class="card-topics">
+        <li>ตัวแปรและชนิดข้อมูล</li>
+        <li>input() และ print()</li>
+        <li>ตัวดำเนินการต่าง ๆ</li>
+        <li>การแปลงชนิดข้อมูล</li>
+      </ul>
+    </div>
+    <div class="outline-card">
+      <div class="card-num">CHAPTER 03</div>
+      <div class="card-title">โครงสร้างการควบคุม</div>
+      <ul class="card-topics">
+        <li>if / elif / else</li>
+        <li>for loop</li>
+        <li>while loop</li>
+        <li>break / continue</li>
+      </ul>
+    </div>
+    <div class="outline-card">
+      <div class="card-num">CHAPTER 04</div>
+      <div class="card-title">ฟังก์ชัน (Functions)</div>
+      <ul class="card-topics">
+        <li>สร้างและเรียกใช้ฟังก์ชัน</li>
+        <li>Parameter & Return</li>
+        <li>Built-in Functions</li>
+        <li>Lambda Function</li>
+      </ul>
+    </div>
+    <div class="outline-card">
+      <div class="card-num">CHAPTER 05</div>
+      <div class="card-title">โครงสร้างข้อมูล</div>
+      <ul class="card-topics">
+        <li>List และ Tuple</li>
+        <li>Dictionary และ Set</li>
+        <li>List Comprehension</li>
+        <li>การวนซ้ำข้อมูล</li>
+      </ul>
+    </div>
+    <div class="outline-card">
+      <div class="card-num">CHAPTER 06</div>
+      <div class="card-title">การจัดการไฟล์</div>
+      <ul class="card-topics">
+        <li>อ่าน/เขียนไฟล์</li>
+        <li>try / except</li>
+        <li>Error Handling</li>
+        <li>with statement</li>
+      </ul>
+    </div>
+    <div class="outline-card">
+      <div class="card-num">CHAPTER 07</div>
+      <div class="card-title">โมดูลและไลบรารี</div>
+      <ul class="card-topics">
+        <li>import โมดูล</li>
+        <li>math, random, datetime</li>
+        <li>ติดตั้งด้วย pip</li>
+        <li>Virtual Environment</li>
+      </ul>
+    </div>
+    <div class="outline-card">
+      <div class="card-num">CHAPTER 08</div>
+      <div class="card-title">โปรเจกต์จบคอร์ส</div>
+      <ul class="card-topics">
+        <li>สร้างเครื่องคิดเลข</li>
+        <li>ทำ To-Do List</li>
+        <li>เกมทายตัวเลข</li>
+        <li>แนะนำการเรียนต่อ</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CODE DEMO -->
+  <div class="sec-title" id="code">💻 ตัวอย่างโค้ด Python</div>
+  <div class="code-demo">
+    <div class="code-bar">
+      <div class="code-dots"><span></span><span></span><span></span></div>
+      <span class="code-lang">python · hello_python.py</span>
+    </div>
+    <pre><span class="cm"># ตัวอย่างโปรแกรม Python พื้นฐาน</span>
+
+<span class="cm">## 1. ตัวแปรและชนิดข้อมูล</span>
+<span class="nb">name</span> = <span class="st">"สมชาย"</span>
+<span class="nb">age</span> = <span class="nm">20</span>
+<span class="nb">is_student</span> = <span class="kw">True</span>
+
+<span class="cm">## 2. แสดงผลข้อมูล</span>
+<span class="fn">print</span>(<span class="st">f"สวัสดี, ฉันชื่อ {name} อายุ {age} ปี"</span>)
+
+<span class="cm">## 3. เงื่อนไข if/else</span>
+<span class="kw">if</span> age >= <span class="nm">18</span>:
+    <span class="fn">print</span>(<span class="st">"เป็นผู้ใหญ่แล้ว ✓"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"ยังเป็นเด็ก"</span>)
+
+<span class="cm">## 4. for loop</span>
+fruits = [<span class="st">"แอปเปิ้ล"</span>, <span class="st">"กล้วย"</span>, <span class="st">"ส้ม"</span>]
+<span class="kw">for</span> <span class="nb">fruit</span> <span class="kw">in</span> fruits:
+    <span class="fn">print</span>(<span class="st">f"ผลไม้: {fruit}"</span>)
+
+<span class="cm">## 5. ฟังก์ชัน</span>
+<span class="kw">def</span> <span class="fn">greet</span>(<span class="nb">person</span>):
+    <span class="kw">return</span> <span class="st">f"สวัสดี, {person}! 🐍"</span>
+
+<span class="fn">print</span>(<span class="fn">greet</span>(<span class="st">"นักเรียน Python"</span>))</pre>
+  </div>
+
+  <!-- RESOURCES -->
+  <div class="sec-title" id="resources">🔗 แหล่งเรียนรู้เพิ่มเติม</div>
+  <div class="resource-list">
+    <a href="https://docs.python.org/th/3/" target="_blank" class="resource-item">
+      <div class="resource-icon" style="background:#1e3a5f;">🐍</div>
+      <div class="resource-info">
+        <div class="resource-name">Python Official Docs</div>
+        <div class="resource-desc">เอกสารอย่างเป็นทางการของ Python ครบทุก built-in และ library</div>
+      </div>
+      <span class="resource-arrow">→</span>
+    </a>
+    <a href="https://www.w3schools.com/python/" target="_blank" class="resource-item">
+      <div class="resource-icon" style="background:#1e3a2a;">🌐</div>
+      <div class="resource-info">
+        <div class="resource-name">W3Schools Python Tutorial</div>
+        <div class="resource-desc">แหล่งเรียนรู้ออนไลน์ฟรี มีตัวอย่างโค้ดและ Try it Yourself</div>
+      </div>
+      <span class="resource-arrow">→</span>
+    </a>
+    <a href="https://replit.com/" target="_blank" class="resource-item">
+      <div class="resource-icon" style="background:#2a1e3f;">⚡</div>
+      <div class="resource-info">
+        <div class="resource-name">Replit — เขียนโค้ดออนไลน์</div>
+        <div class="resource-desc">ไม่ต้องติดตั้งโปรแกรม เขียน Python บนเว็บได้เลย</div>
+      </div>
+      <span class="resource-arrow">→</span>
+    </a>
+    <a href="https://www.kaggle.com/learn/python" target="_blank" class="resource-item">
+      <div class="resource-icon" style="background:#1a2a3f;">📊</div>
+      <div class="resource-info">
+        <div class="resource-name">Kaggle Learn — Python</div>
+        <div class="resource-desc">คอร์สฟรีจาก Kaggle เน้น Python สำหรับ Data Science</div>
+      </div>
+      <span class="resource-arrow">→</span>
+    </a>
+    <a href="https://youtu.be/HEqxgFyK77I" target="_blank" class="resource-item">
+      <div class="resource-icon" style="background:#3a1e1e;">▶️</div>
+      <div class="resource-info">
+        <div class="resource-name">YouTube — วิดีโอประกอบบทเรียน</div>
+        <div class="resource-desc">วิดีโอสอน Python เป็นภาษาไทย เข้าใจง่าย</div>
+      </div>
+      <span class="resource-arrow">→</span>
+    </a>
+  </div>
+
+  <!-- COMMENTS -->
+  <div class="sec-title" id="comments">💬 ความคิดเห็น</div>
+
+  <!-- Form -->
+  <div class="comment-form-wrap">
+    <h3>✍️ แสดงความคิดเห็น</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ชื่อของคุณ *</label>
+        <input type="text" id="inp-name" placeholder="เช่น สมชาย ใจดี" maxlength="50">
+      </div>
+      <div class="form-group">
+        <label>อีเมล (ไม่บังคับ)</label>
+        <input type="email" id="inp-email" placeholder="example@email.com">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:18px;">
+      <label>ความคิดเห็น *</label>
+      <textarea id="inp-comment" placeholder="แชร์ความคิดเห็น คำถาม หรือประสบการณ์เรียน Python ของคุณ..."></textarea>
+    </div>
+    <button class="btn-submit" onclick="submitComment()">
+      <span>📤</span> โพสต์ความคิดเห็น
+    </button>
+  </div>
+
+  <!-- Comment List -->
+  <div id="comment-count" class="comment-count">กำลังโหลด...</div>
+  <div id="comments-list" class="comments-list"></div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>สร้างด้วย ❤️ เพื่อผู้เรียน Python ทุกคน · <a href="https://youtu.be/HEqxgFyK77I" target="_blank">ดูวิดีโอประกอบ</a> · ความคิดเห็นเก็บในเบราว์เซอร์ของคุณ</p>
+</footer>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'python_blog_comments';
+
+function loadComments() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch { return []; }
+}
+
+function saveComments(comments) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(comments));
+}
+
+function getAvatar(name) {
+  return (name || '?').trim().charAt(0).toUpperCase();
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const diff = Math.floor((now - d) / 1000);
+  if (diff < 60) return 'เมื่อสักครู่';
+  if (diff < 3600) return `${Math.floor(diff/60)} นาทีที่แล้ว`;
+  if (diff < 86400) return `${Math.floor(diff/3600)} ชั่วโมงที่แล้ว`;
+  return d.toLocaleDateString('th-TH', {day:'numeric', month:'long', year:'numeric'});
+}
+
+function renderComments() {
+  const comments = loadComments();
+  const list = document.getElementById('comments-list');
+  const countEl = document.getElementById('comment-count');
+  countEl.textContent = `${comments.length} ความคิดเห็น`;
+
+  if (comments.length === 0) {
+    list.innerHTML = `<div class="empty-comments">
+      <div class="big">💭</div>
+      ยังไม่มีความคิดเห็น — เป็นคนแรกที่แสดงความคิดเห็น!
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = comments.slice().reverse().map(c => `
+    <div class="comment-item" id="c-${c.id}">
+      <div class="comment-header">
+        <div class="comment-avatar">${getAvatar(c.name)}</div>
+        <div>
+          <div class="comment-author">${escapeHtml(c.name)}</div>
+          <div class="comment-date">${formatDate(c.ts)}</div>
+        </div>
+      </div>
+      <div class="comment-body">${escapeHtml(c.text)}</div>
+      <div class="comment-actions">
+        <button class="btn-like ${c.liked ? 'liked' : ''}" onclick="toggleLike('${c.id}')">
+          ${c.liked ? '❤️' : '🤍'} ชอบ ${c.likes > 0 ? '(' + c.likes + ')' : ''}
+        </button>
+        <button class="btn-delete" onclick="deleteComment('${c.id}')">🗑️ ลบ</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/\n/g,'<br>');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function submitComment() {
+  const name = document.getElementById('inp-name').value.trim();
+  const text = document.getElementById('inp-comment').value.trim();
+
+  if (!name) { showToast('⚠️ กรุณากรอกชื่อของคุณ'); document.getElementById('inp-name').focus(); return; }
+  if (!text) { showToast('⚠️ กรุณากรอกความคิดเห็น'); document.getElementById('inp-comment').focus(); return; }
+
+  const comments = loadComments();
+  comments.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    name, text,
+    ts: Date.now(),
+    likes: 0,
+    liked: false
+  });
+  saveComments(comments);
+  renderComments();
+
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-email').value = '';
+  document.getElementById('inp-comment').value = '';
+
+  showToast('✅ โพสต์ความคิดเห็นเรียบร้อย!');
+
+  setTimeout(() => {
+    document.getElementById('comments-list').scrollIntoView({behavior:'smooth', block:'start'});
+  }, 300);
+}
+
+function toggleLike(id) {
+  const comments = loadComments();
+  const c = comments.find(x => x.id === id);
+  if (!c) return;
+  c.liked = !c.liked;
+  c.likes = (c.likes || 0) + (c.liked ? 1 : -1);
+  if (c.likes < 0) c.likes = 0;
+  saveComments(comments);
+  renderComments();
+}
+
+function deleteComment(id) {
+  if (!confirm('ลบความคิดเห็นนี้?')) return;
+  const comments = loadComments().filter(x => x.id !== id);
+  saveComments(comments);
+  renderComments();
+  showToast('🗑️ ลบความคิดเห็นแล้ว');
+}
+
+// Seed sample comments on first load
+(function seedIfEmpty() {
+  if (loadComments().length === 0) {
+    const samples = [
+      { name:'นภัส', text:'เนื้อหาชัดเจนมากเลยค่ะ เข้าใจง่ายดี ขอบคุณที่แบ่งปัน 🙏', ts: Date.now() - 86400000 * 2, likes:3, liked:false },
+      { name:'ธนกร', text:'ดูวิดีโอประกอบแล้วเข้าใจมากขึ้นครับ อยากให้มีตัวอย่างโปรเจกต์เพิ่มอีกด้วยครับ', ts: Date.now() - 3600000 * 5, likes:1, liked:false },
+    ];
+    samples.forEach(s => s.id = Date.now().toString(36) + Math.random().toString(36).slice(2,6));
+    saveComments(samples);
+  }
+})();
+
+renderComments();
+</script>
+</body>
+</html>
