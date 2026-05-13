@@ -555,180 +555,30 @@ fruits = [<span class="st">"แอปเปิ้ล"</span>, <span class="st">"
   <!-- COMMENTS -->
   <div class="sec-title" id="comments">💬 ความคิดเห็น</div>
 
-  <!-- Form -->
-  <div class="comment-form-wrap">
-    <h3>✍️ แสดงความคิดเห็น</h3>
-    <div class="form-row">
-      <div class="form-group">
-        <label>ชื่อของคุณ *</label>
-        <input type="text" id="inp-name" placeholder="เช่น สมชาย ใจดี" maxlength="50">
-      </div>
-      <div class="form-group">
-        <label>อีเมล (ไม่บังคับ)</label>
-        <input type="email" id="inp-email" placeholder="example@email.com">
-      </div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);">
+    <div style="background:var(--bg3);padding:14px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span style="font-size:1.2rem;">📝</span>
+      <span style="font-family:'Prompt',sans-serif;font-weight:700;font-size:0.95rem;">แสดงความคิดเห็นผ่าน Google Form</span>
+      <span style="margin-left:auto;font-size:0.75rem;color:var(--text-muted);">✓ ความคิดเห็นของคุณจะถูกบันทึกจริง</span>
     </div>
-    <div class="form-group" style="margin-bottom:18px;">
-      <label>ความคิดเห็น *</label>
-      <textarea id="inp-comment" placeholder="แชร์ความคิดเห็น คำถาม หรือประสบการณ์เรียน Python ของคุณ..."></textarea>
-    </div>
-    <button class="btn-submit" onclick="submitComment()">
-      <span>📤</span> โพสต์ความคิดเห็น
-    </button>
+    <iframe
+      src="https://docs.google.com/forms/d/e/1FAIpQLSd3hbwMQOcWVFZeB9V6Q-PMFzHmQB3UaTT5wgiv6G5eg5EVDg/viewform?embedded=true"
+      width="100%"
+      height="650"
+      frameborder="0"
+      marginheight="0"
+      marginwidth="0"
+      style="display:block;background:white;">
+      กำลังโหลดแบบฟอร์ม…
+    </iframe>
   </div>
-
-  <!-- Comment List -->
-  <div id="comment-count" class="comment-count">กำลังโหลด...</div>
-  <div id="comments-list" class="comments-list"></div>
 
 </div>
 
 <!-- FOOTER -->
 <footer>
-  <p>สร้างด้วย ❤️ เพื่อผู้เรียน Python ทุกคน · <a href="https://youtu.be/HEqxgFyK77I" target="_blank">ดูวิดีโอประกอบ</a> · ความคิดเห็นเก็บในเบราว์เซอร์ของคุณ</p>
+  <p>สร้างด้วย ❤️ เพื่อผู้เรียน Python ทุกคน · <a href="https://youtu.be/HEqxgFyK77I" target="_blank">ดูวิดีโอประกอบ</a></p>
 </footer>
 
-<!-- TOAST -->
-<div id="toast"></div>
-
-<script>
-const STORAGE_KEY = 'python_blog_comments';
-
-function loadComments() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-  } catch { return []; }
-}
-
-function saveComments(comments) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(comments));
-}
-
-function getAvatar(name) {
-  return (name || '?').trim().charAt(0).toUpperCase();
-}
-
-function formatDate(ts) {
-  const d = new Date(ts);
-  const now = new Date();
-  const diff = Math.floor((now - d) / 1000);
-  if (diff < 60) return 'เมื่อสักครู่';
-  if (diff < 3600) return `${Math.floor(diff/60)} นาทีที่แล้ว`;
-  if (diff < 86400) return `${Math.floor(diff/3600)} ชั่วโมงที่แล้ว`;
-  return d.toLocaleDateString('th-TH', {day:'numeric', month:'long', year:'numeric'});
-}
-
-function renderComments() {
-  const comments = loadComments();
-  const list = document.getElementById('comments-list');
-  const countEl = document.getElementById('comment-count');
-  countEl.textContent = `${comments.length} ความคิดเห็น`;
-
-  if (comments.length === 0) {
-    list.innerHTML = `<div class="empty-comments">
-      <div class="big">💭</div>
-      ยังไม่มีความคิดเห็น — เป็นคนแรกที่แสดงความคิดเห็น!
-    </div>`;
-    return;
-  }
-
-  list.innerHTML = comments.slice().reverse().map(c => `
-    <div class="comment-item" id="c-${c.id}">
-      <div class="comment-header">
-        <div class="comment-avatar">${getAvatar(c.name)}</div>
-        <div>
-          <div class="comment-author">${escapeHtml(c.name)}</div>
-          <div class="comment-date">${formatDate(c.ts)}</div>
-        </div>
-      </div>
-      <div class="comment-body">${escapeHtml(c.text)}</div>
-      <div class="comment-actions">
-        <button class="btn-like ${c.liked ? 'liked' : ''}" onclick="toggleLike('${c.id}')">
-          ${c.liked ? '❤️' : '🤍'} ชอบ ${c.likes > 0 ? '(' + c.likes + ')' : ''}
-        </button>
-        <button class="btn-delete" onclick="deleteComment('${c.id}')">🗑️ ลบ</button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g,'&amp;')
-    .replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;')
-    .replace(/"/g,'&quot;')
-    .replace(/\n/g,'<br>');
-}
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
-}
-
-function submitComment() {
-  const name = document.getElementById('inp-name').value.trim();
-  const text = document.getElementById('inp-comment').value.trim();
-
-  if (!name) { showToast('⚠️ กรุณากรอกชื่อของคุณ'); document.getElementById('inp-name').focus(); return; }
-  if (!text) { showToast('⚠️ กรุณากรอกความคิดเห็น'); document.getElementById('inp-comment').focus(); return; }
-
-  const comments = loadComments();
-  comments.push({
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
-    name, text,
-    ts: Date.now(),
-    likes: 0,
-    liked: false
-  });
-  saveComments(comments);
-  renderComments();
-
-  document.getElementById('inp-name').value = '';
-  document.getElementById('inp-email').value = '';
-  document.getElementById('inp-comment').value = '';
-
-  showToast('✅ โพสต์ความคิดเห็นเรียบร้อย!');
-
-  setTimeout(() => {
-    document.getElementById('comments-list').scrollIntoView({behavior:'smooth', block:'start'});
-  }, 300);
-}
-
-function toggleLike(id) {
-  const comments = loadComments();
-  const c = comments.find(x => x.id === id);
-  if (!c) return;
-  c.liked = !c.liked;
-  c.likes = (c.likes || 0) + (c.liked ? 1 : -1);
-  if (c.likes < 0) c.likes = 0;
-  saveComments(comments);
-  renderComments();
-}
-
-function deleteComment(id) {
-  if (!confirm('ลบความคิดเห็นนี้?')) return;
-  const comments = loadComments().filter(x => x.id !== id);
-  saveComments(comments);
-  renderComments();
-  showToast('🗑️ ลบความคิดเห็นแล้ว');
-}
-
-// Seed sample comments on first load
-(function seedIfEmpty() {
-  if (loadComments().length === 0) {
-    const samples = [
-      { name:'นภัส', text:'เนื้อหาชัดเจนมากเลยค่ะ เข้าใจง่ายดี ขอบคุณที่แบ่งปัน 🙏', ts: Date.now() - 86400000 * 2, likes:3, liked:false },
-      { name:'ธนกร', text:'ดูวิดีโอประกอบแล้วเข้าใจมากขึ้นครับ อยากให้มีตัวอย่างโปรเจกต์เพิ่มอีกด้วยครับ', ts: Date.now() - 3600000 * 5, likes:1, liked:false },
-    ];
-    samples.forEach(s => s.id = Date.now().toString(36) + Math.random().toString(36).slice(2,6));
-    saveComments(samples);
-  }
-})();
-
-renderComments();
-</script>
 </body>
 </html>
